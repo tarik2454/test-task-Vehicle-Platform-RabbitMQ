@@ -7,17 +7,17 @@ type TErrorPageProps = {
   reset: () => void;
 };
 
-export default function Error({ error, reset }: TErrorPageProps) {
+export default function Error({ reset }: TErrorPageProps) {
   return (
-    <main className={styles.page}>
+    <main lang="en" className={styles.page}>
       <section className={styles.card}>
         <p className={styles.eyebrow}>Application Error</p>
-        <h1 className={styles.title}>Что-то пошло не так</h1>
+        <h1 className={styles.title}>Something went wrong</h1>
         <p className={styles.message}>
-          {error.message || 'Не удалось отрисовать страницу.'}
+          The page could not be displayed. Please try again.
         </p>
         <button type="button" onClick={reset} className={styles.button}>
-          Попробовать снова
+          Try again
         </button>
       </section>
     </main>

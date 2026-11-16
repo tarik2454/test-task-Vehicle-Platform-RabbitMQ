@@ -1,0 +1,17 @@
+@use '../../../../styles/typography' as t;
+
+.sections {
+  display: grid;
+  gap: 20px;
+}
+
+.error {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border-danger);
+  border-radius: var(--radius-sm);
+  background: var(--color-status-danger-surface);
+  color: var(--color-text-danger);
+
+  @include t.body;
+}
