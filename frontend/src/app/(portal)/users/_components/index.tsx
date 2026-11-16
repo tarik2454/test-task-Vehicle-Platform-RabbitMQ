@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { Panel } from '@/src/components/ui/Panel/Panel';
+import { Panel } from '@/src/components/ui/Panel';
 import {
   createUser,
   deleteUser,
@@ -11,10 +11,11 @@ import {
 } from '@/src/server/users';
 import type { TCreateUserInput, TUser } from '@/src/types';
 
-import { UserForm } from './UserForm';
+import { EditDialog } from './EditDialog';
+import { Form } from './Form';
+import { Table } from './Table';
 import styles from './UsersPage.module.scss';
-import { UsersTable } from './UsersTable';
-import { UserVehiclesDialog } from './UserVehiclesDialog';
+import { VehiclesDialog } from './VehiclesDialog';
 
 export function UsersPage() {
   const [users, setUsers] = useState<TUser[]>([]);
@@ -48,17 +49,36 @@ export function UsersPage() {
     void loadUsers();
   }, []);
 
-  async function handleSubmitUser(payload: TCreateUserInput) {
+  async function handleCreateUser(payload: TCreateUserInput) {
     setError(null);
     setIsSubmitting(true);
 
     try {
-      if (editingUser) {
-        await updateUser(editingUser.id, payload);
-      } else {
-        await createUser(payload);
-      }
+      await createUser(payload);
+      await loadUsers();
+      return true;
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : 'Не удалось создать пользователя.'
+      );
+      return false;
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
+  async function handleUpdateUser(payload: TCreateUserInput) {
+    if (!editingUser) {
+      return false;
+    }
+
+    setError(null);
+    setIsSubmitting(true);
+
+    try {
+      await updateUser(editingUser.id, payload);
       await loadUsers();
       setEditingUser(null);
       return true;
@@ -66,7 +86,7 @@ export function UsersPage() {
       setError(
         submitError instanceof Error
           ? submitError.message
-          : 'Не удалось сохранить пользователя.'
+          : 'Не удалось обновить пользователя.'
       );
       return false;
     } finally {
@@ -92,22 +112,21 @@ export function UsersPage() {
     }
   }
 
+  function handleEditUser(user: TUser) {
+    setError(null);
+    setEditingUser(user);
+  }
+
+  function handleCloseEditDialog() {
+    setEditingUser(null);
+    setError(null);
+  }
+
   return (
     <div className={styles.sections}>
-      <Panel
-        title={
-          editingUser ? 'Редактировать пользователя' : 'Новый пользователь'
-        }
-        titleId="user-form-heading"
-      >
-        <UserForm
-          key={editingUser?.id ?? 'new-user'}
-          initialUser={editingUser ?? undefined}
-          isSubmitting={isSubmitting}
-          onSubmit={handleSubmitUser}
-          onCancel={() => setEditingUser(null)}
-        />
-        {error ? (
+      <Panel title="Новый пользователь" titleId="user-form-heading">
+        <Form isSubmitting={isSubmitting} onSubmit={handleCreateUser} />
+        {error && !editingUser ? (
           <p className={styles.error} role="alert">
             {error}
           </p>
@@ -115,17 +134,28 @@ export function UsersPage() {
       </Panel>
 
       <Panel title="Список пользователей" titleId="users-list-heading">
-        <UsersTable
+        <Table
           users={users}
           isLoading={isLoading}
           onDelete={handleDeleteUser}
-          onEdit={setEditingUser}
+          onEdit={handleEditUser}
           onViewVehicles={setViewingVehiclesFor}
         />
       </Panel>
 
+      {editingUser ? (
+        <EditDialog
+          key={editingUser.id}
+          user={editingUser}
+          error={error}
+          isSubmitting={isSubmitting}
+          onClose={handleCloseEditDialog}
+          onSubmit={handleUpdateUser}
+        />
+      ) : null}
+
       {viewingVehiclesFor ? (
-        <UserVehiclesDialog
+        <VehiclesDialog
           user={viewingVehiclesFor}
           onClose={() => setViewingVehiclesFor(null)}
         />

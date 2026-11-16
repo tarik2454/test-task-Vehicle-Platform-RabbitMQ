@@ -5,32 +5,32 @@ import { useState, type SubmitEvent } from 'react';
 import { Button } from '@/src/components/ui/Button';
 import type { TCreateUserInput, TUser } from '@/src/types';
 
-import styles from './UserForm.module.scss';
+import styles from './Form.module.scss';
 
-type TUserFormState = {
+type TFormState = {
   email: string;
   name: string;
 };
 
-type TUserFormProps = {
+type TFormProps = {
   initialUser?: TUser;
   isSubmitting: boolean;
   onSubmit: (payload: TCreateUserInput) => Promise<boolean>;
   onCancel?: () => void;
 };
 
-const initialFormState: TUserFormState = {
+const initialFormState: TFormState = {
   email: '',
   name: '',
 };
 
-export function UserForm({
+export function Form({
   initialUser,
   isSubmitting,
   onSubmit,
   onCancel,
-}: TUserFormProps) {
-  const [form, setForm] = useState<TUserFormState>(() => ({
+}: TFormProps) {
+  const [form, setForm] = useState<TFormState>(() => ({
     email: initialUser?.email ?? '',
     name: initialUser?.name ?? '',
   }));
@@ -73,6 +73,7 @@ export function UserForm({
           <span className={styles.label}>Email</span>
           <input
             required
+            autoFocus={isEditing}
             type="email"
             className={styles.input}
             value={form.email}

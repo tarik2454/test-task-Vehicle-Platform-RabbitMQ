@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { Panel } from '@/src/components/ui/Panel/Panel';
+import { Panel } from '@/src/components/ui/Panel';
 import { getUsers } from '@/src/server/users';
 import {
   createVehicle,
@@ -11,9 +11,9 @@ import {
 } from '@/src/server/vehicles';
 import type { TCreateVehicleInput, TUser, TVehicle } from '@/src/types';
 
-import { VehicleForm } from './VehicleForm';
+import { Form } from './Form';
+import { Table } from './Table';
 import styles from './VehiclesPage.module.scss';
-import { VehiclesTable } from './VehiclesTable';
 
 export function VehiclesPage() {
   const [vehicles, setVehicles] = useState<TVehicle[]>([]);
@@ -87,7 +87,7 @@ export function VehiclesPage() {
   return (
     <div className={styles.sections}>
       <Panel title="Новая машина" titleId="new-vehicle-heading">
-        <VehicleForm
+        <Form
           users={users}
           isSubmitting={isSubmitting}
           onSubmit={handleCreateVehicle}
@@ -100,7 +100,7 @@ export function VehiclesPage() {
       </Panel>
 
       <Panel title="Список машин" titleId="vehicles-list-heading">
-        <VehiclesTable
+        <Table
           vehicles={vehicles}
           users={users}
           isLoading={isLoading}

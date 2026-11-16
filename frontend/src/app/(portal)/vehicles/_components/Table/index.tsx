@@ -3,23 +3,18 @@
 import {
   AutoTable,
   type TAutoTableColumn,
-} from '@/src/components/ui/AutoTable/AutoTable';
+} from '@/src/components/ui/AutoTable';
 import { Button } from '@/src/components/ui/Button';
 import type { TUser, TVehicle } from '@/src/types';
 
-type TVehiclesTableProps = {
+type TTableProps = {
   vehicles: TVehicle[];
   users: TUser[];
   isLoading: boolean;
   onDelete: (vehicleId: number) => void | Promise<void>;
 };
 
-export function VehiclesTable({
-  vehicles,
-  users,
-  isLoading,
-  onDelete,
-}: TVehiclesTableProps) {
+export function Table({ vehicles, users, isLoading, onDelete }: TTableProps) {
   function getUserLabel(userId: number) {
     const user = users.find((item) => item.id === userId);
     if (!user) {

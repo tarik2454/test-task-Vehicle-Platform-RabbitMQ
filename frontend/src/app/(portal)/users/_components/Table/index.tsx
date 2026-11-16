@@ -1,13 +1,13 @@
 'use client';
 
-import { AutoTable } from '@/src/components/ui/AutoTable/AutoTable';
-import type { TAutoTableColumn } from '@/src/components/ui/AutoTable/AutoTable';
+import { AutoTable } from '@/src/components/ui/AutoTable';
+import type { TAutoTableColumn } from '@/src/components/ui/AutoTable';
 import { Button } from '@/src/components/ui/Button';
 import type { TUser } from '@/src/types';
 
-import styles from './UsersTable.module.scss';
+import styles from './Table.module.scss';
 
-type TUsersTableProps = {
+type TTableProps = {
   users: TUser[];
   isLoading: boolean;
   onDelete: (userId: number) => void | Promise<void>;
@@ -15,13 +15,13 @@ type TUsersTableProps = {
   onViewVehicles: (user: TUser) => void;
 };
 
-export function UsersTable({
+export function Table({
   users,
   isLoading,
   onDelete,
   onEdit,
   onViewVehicles,
-}: TUsersTableProps) {
+}: TTableProps) {
   const columns: TAutoTableColumn<TUser>[] = [
     { key: 'id', header: 'ID', render: (user) => user.id },
     { key: 'email', header: 'Email', render: (user) => user.email },

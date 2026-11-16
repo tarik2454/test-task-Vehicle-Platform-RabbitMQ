@@ -5,21 +5,18 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AutoTable,
   type TAutoTableColumn,
-} from '@/src/components/ui/AutoTable/AutoTable';
+} from '@/src/components/ui/AutoTable';
 import { getVehicles } from '@/src/server/vehicles';
 import type { TUser, TVehicle } from '@/src/types';
 
-import styles from './UserVehiclesDialog.module.scss';
+import styles from './VehiclesDialog.module.scss';
 
-type TUserVehiclesDialogProps = {
+type TVehiclesDialogProps = {
   user: TUser;
   onClose: () => void;
 };
 
-export function UserVehiclesDialog({
-  user,
-  onClose,
-}: TUserVehiclesDialogProps) {
+export function VehiclesDialog({ user, onClose }: TVehiclesDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [vehicles, setVehicles] = useState<TVehicle[]>([]);
   const [isLoading, setIsLoading] = useState(true);

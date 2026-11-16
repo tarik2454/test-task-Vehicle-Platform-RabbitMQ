@@ -8,7 +8,6 @@ import styles from './Header.module.scss';
 
 const navigation = [
   { href: ROUTES.HOME, label: 'Главная' },
-  { href: ROUTES.USERS, label: 'Пользователи' },
   { href: ROUTES.VEHICLES, label: 'Машины' },
 ] as const;
 

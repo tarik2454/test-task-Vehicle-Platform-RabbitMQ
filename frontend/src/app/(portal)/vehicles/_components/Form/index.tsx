@@ -5,34 +5,30 @@ import { useState, type SubmitEvent } from 'react';
 import { Button } from '@/src/components/ui/Button';
 import type { TCreateVehicleInput, TUser } from '@/src/types';
 
-import styles from './VehicleForm.module.scss';
+import styles from './Form.module.scss';
 
-type TVehicleFormState = {
+type TFormState = {
   make: string;
   model: string;
   year: string;
   userId: string;
 };
 
-type TVehicleFormProps = {
+type TFormProps = {
   users: TUser[];
   isSubmitting: boolean;
   onSubmit: (payload: TCreateVehicleInput) => Promise<boolean>;
 };
 
-const initialFormState: TVehicleFormState = {
+const initialFormState: TFormState = {
   make: '',
   model: '',
   year: '',
   userId: '',
 };
 
-export function VehicleForm({
-  users,
-  isSubmitting,
-  onSubmit,
-}: TVehicleFormProps) {
-  const [form, setForm] = useState<TVehicleFormState>(initialFormState);
+export function Form({ users, isSubmitting, onSubmit }: TFormProps) {
+  const [form, setForm] = useState<TFormState>(initialFormState);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
