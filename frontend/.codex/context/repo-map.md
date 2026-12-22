@@ -26,9 +26,11 @@
 
 ## Source Tree
 
-- `src/app/` - App Router routes, layouts, and error boundaries.
-- `src/components/common/` - shared container and page wrapper.
-- `src/components/ui/` - reusable table and pagination UI.
+- `src/app/` - App Router routes, layouts, and error boundaries. Complex route
+  screens keep page-specific components beside their route in `_components/`.
+- `src/components/common/` - shared application shell, container, page wrapper,
+  and page heading.
+- `src/components/ui/` - reusable button, panel, table, and pagination UI.
 - `src/constants/` - application name, routes, and theme settings.
 - `src/server/` - HTTP request layer for backend services.
 - `src/styles/` - global SCSS entrypoint, theme tokens, breakpoints, typography,
@@ -39,4 +41,4 @@
 ## Path Alias
 
 `@/*` resolves from the frontend package root, so current imports use paths such
-as `@/src/server/users` and `@/src/components/common/container`.
+as `@/src/server/users` and `@/src/components/common/Container`.

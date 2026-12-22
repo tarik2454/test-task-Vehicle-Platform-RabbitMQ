@@ -1,0 +1,49 @@
+@use '../../../styles/breakpoints' as bp;
+@use '../../../styles/mixins' as mixins;
+@use '../../../styles/typography' as t;
+
+.button {
+  width: 100%;
+
+  @include mixins.button-base;
+  @include t.label-large;
+}
+
+.primary {
+  background: var(--color-control-accent-default);
+  color: var(--color-text-on-accent);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-control-accent-hover);
+}
+
+.primary:disabled {
+  background: var(--color-control-accent-disabled);
+}
+
+.secondary {
+  background: var(--color-control-secondary-default);
+  color: var(--color-text-primary);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--color-control-secondary-hover);
+}
+
+.secondary:disabled {
+  background: var(--color-control-secondary-disabled);
+}
+
+.danger {
+  min-height: 36px;
+  padding-inline: 14px;
+  background: var(--color-control-danger-default);
+  color: var(--color-control-on-danger);
+}
+
+@include bp.sm {
+  .button {
+    width: auto;
+  }
+}

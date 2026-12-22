@@ -20,6 +20,7 @@ export type TAutoTableProps<TRow> = {
   ariaLabel?: string;
   minWidth?: number | string;
   loading?: boolean;
+  loadingContent?: React.ReactNode;
   emptyContent?: React.ReactNode;
   className?: string;
   tableClassName?: string;
@@ -36,6 +37,7 @@ export const AutoTable = <TRow,>({
   ariaLabel = 'Data table',
   minWidth = 1000,
   loading = false,
+  loadingContent = 'Loading...',
   emptyContent = 'No data',
   className,
   tableClassName,
@@ -66,16 +68,17 @@ export const AutoTable = <TRow,>({
           </tr>
         </thead>
         <tbody>
-          {loading ? (
+          {loading && (
             <tr>
               <td
                 className={styles.autoTableStateCell}
                 colSpan={columns.length}
               >
-                Loading...
+                {loadingContent}
               </td>
             </tr>
-          ) : rows.length === 0 ? (
+          )}
+          {!loading && rows.length === 0 && (
             <tr>
               <td
                 className={styles.autoTableStateCell}
@@ -84,7 +87,9 @@ export const AutoTable = <TRow,>({
                 {emptyContent}
               </td>
             </tr>
-          ) : (
+          )}
+          {!loading &&
+            rows.length > 0 &&
             rows.map((row, index) => (
               <tr
                 key={getRowKey(row, index)}
@@ -107,8 +112,7 @@ export const AutoTable = <TRow,>({
                   </td>
                 ))}
               </tr>
-            ))
-          )}
+            ))}
         </tbody>
       </table>
     </div>

@@ -1,0 +1,8 @@
+**/.env
+**/.env.*
+**/*.pem
+**/.vercel
+**/.next
+**/dist
+**/node_modules
+**/*.tsbuildinfo

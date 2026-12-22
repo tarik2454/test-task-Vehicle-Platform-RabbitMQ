@@ -1,295 +1,55 @@
-name: Deploy to EC2
+name: Deploy changed applications
 
 on:
   push:
     branches: [prod]
-  workflow_dispatch:
-    inputs:
-      build_images:
-        description: "Force rebuild Docker images on EC2"
-        required: false
-        default: "false"
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
-concurrency:
-  group: deploy-ec2-prod
-  cancel-in-progress: false
+permissions:
+  contents: read
 
 jobs:
-  deploy:
+  changes:
+    if: github.event.deleted == false
     runs-on: ubuntu-latest
-    timeout-minutes: 75
-
+    timeout-minutes: 5
+    outputs:
+      frontend: ${{ steps.diff.outputs.frontend }}
+      user-service: ${{ steps.diff.outputs.user-service }}
+      vehicle-service: ${{ steps.diff.outputs.vehicle-service }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-
-      - name: Copy SSH key
+          persist-credentials: false
+      - id: diff
+        name: Compare both ends of the push
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-
-      - name: Add EC2 host key
-        run: |
-          touch ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
-          ssh-keyscan -T 10 -p 22 -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts || echo "ssh-keyscan failed, will use accept-new"
-          chmod 644 ~/.ssh/known_hosts
-
-      - name: Wait for SSH port
-        run: |
-          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-            if timeout 5 bash -c "cat < /dev/null > /dev/tcp/${{ secrets.EC2_HOST }}/22" 2>/dev/null; then
-              echo "SSH port 22 is reachable"
-              exit 0
-            fi
-            echo "SSH port is not reachable yet (attempt $attempt/12), waiting 10s..."
-            sleep 10
-          done
-          echo "SSH port 22 is still unreachable after multiple attempts"
-          exit 1
-
-      - name: Test SSH connection
-        run: |
-          SSH_OPTS="-o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=~/.ssh/known_hosts -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -o TCPKeepAlive=yes -o ConnectTimeout=60"
-          for attempt in 1 2 3 4 5; do
-            if ssh -i ~/.ssh/id_ed25519 $SSH_OPTS ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} "echo 'SSH OK'"; then
-              exit 0
-            fi
-            echo "SSH test failed (attempt $attempt/5), waiting 15s..."
-            sleep 15
-          done
-          echo "SSH test failed after multiple attempts"
-          exit 1
-
-      - name: Decide build mode
-        id: build_mode
-        run: |
-          BUILD_IMAGES="false"
-
-          # Manual override for workflow_dispatch
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.build_images }}" = "true" ]; then
-            BUILD_IMAGES="true"
-            echo "Manual override: build_images=true"
-          elif [ "${{ github.event_name }}" = "push" ]; then
-            BEFORE_SHA="${{ github.event.before }}"
-            AFTER_SHA="${{ github.sha }}"
-
-            # First push to branch or unknown base SHA: force build for safety
-            if [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-              BUILD_IMAGES="true"
-              echo "Initial push detected: build_images=true"
+          if [[ "$BEFORE" == 0000000000000000000000000000000000000000 ]]; then
+            BEFORE=$(git hash-object -t tree /dev/null)
+          fi
+          for app in frontend user-service vehicle-service; do
+            if git diff --quiet --no-renames "$BEFORE" "$GITHUB_SHA" -- "$app/"; then
+              continue
             else
-              CHANGED_FILES=$(git diff --name-only "$BEFORE_SHA" "$AFTER_SHA")
-              echo "Changed files:"
-              echo "$CHANGED_FILES"
-
-              while IFS= read -r file; do
-                case "$file" in
-                  Dockerfile|*/Dockerfile|*/Dockerfile.*|docker-compose.yml|docker-compose.yaml|*/package.json|*/package-lock.json|*/yarn.lock|*/pnpm-lock.yaml|*/tsconfig.json|*/vite.config.ts|*/drizzle.config.ts )
-                    BUILD_IMAGES="true"
-                    break
-                    ;;
-                esac
-              done <<< "$CHANGED_FILES"
-            fi
-          fi
-
-          echo "build_images=$BUILD_IMAGES" >> "$GITHUB_OUTPUT"
-          echo "Selected build_images=$BUILD_IMAGES"
-
-      - name: Deploy App
-        run: |
-          SSH_OPTS="-o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=~/.ssh/known_hosts -o ServerAliveInterval=15 -o ServerAliveCountMax=20 -o TCPKeepAlive=yes -o ConnectTimeout=120"
-          BUILD_IMAGES="${{ steps.build_mode.outputs.build_images }}"
-          if [ "$BUILD_IMAGES" = "true" ]; then
-            DEPLOY_TIMEOUT="50m"
-            DEPLOY_ATTEMPTS=1
-          else
-            DEPLOY_TIMEOUT="20m"
-            DEPLOY_ATTEMPTS=2
-          fi
-          cat > /tmp/remote_deploy.sh << 'EOF'
-          set -euo pipefail
-
-          echo "Step 1: Resource management (Swap)..."
-          SWAP_SIZE=$(sudo du -m /swapfile 2>/dev/null | cut -f1 || echo "0")
-          if [ "$SWAP_SIZE" -lt "1000" ]; then
-            echo "Configuring 1GB swap space..."
-            sudo swapoff -a || true
-            sudo rm -f /swapfile || true
-            sudo fallocate -l 1024M /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=1024
-            sudo chmod 600 /swapfile
-            sudo mkswap /swapfile
-            sudo swapon /swapfile
-          else
-            echo "Swap is already active and sufficient ($SWAP_SIZE MB)."
-          fi
-
-          mkdir -p ~/project
-          cd ~/project
-
-          # Clone repository if needed
-          if [ ! -d ".git" ]; then
-            cd ~
-            rm -rf ~/project
-            mkdir -p ~/project
-            cd ~/project
-            git clone https://github.com/tarik2454/test-task-Vehicle-Platform-RabbitMQ.git .
-          fi
-
-          # Sync code to latest production branch
-          git fetch origin prod
-          git reset --hard origin/prod
-
-          # Detect available compose command
-          if sudo docker compose version >/dev/null 2>&1; then
-            COMPOSE_CMD="sudo env FRONTEND_PORT=80 docker compose"
-          elif command -v docker-compose >/dev/null 2>&1; then
-            COMPOSE_CMD="sudo env FRONTEND_PORT=80 docker-compose"
-          else
-            echo "Docker Compose is not installed on EC2"
-            exit 1
-          fi
-
-          # Serve the frontend directly on the standard HTTP port in production.
-          export FRONTEND_PORT=80
-
-          on_error() {
-            echo "Deploy failed. Current container state:"
-            $COMPOSE_CMD ps || true
-            echo "Docker disk usage:"
-            sudo docker system df || true
-            echo "Filesystem usage:"
-            df -h || true
-          }
-          trap on_error ERR
-
-          echo "Cleaning up old logs and Docker cache..."
-          sudo journalctl --vacuum-time=1d || true
-          sudo docker builder prune -af || true
-          sudo docker system prune -af || true
-
-          echo "Checking free disk space before build..."
-          AVAILABLE_KB=$(df -Pk / | awk 'NR==2 {print $4}')
-          # Require at least ~2.5GB free to avoid ENOSPC during npm ci in Docker builds
-          if [ "$AVAILABLE_KB" -lt "2621440" ]; then
-            echo "Not enough free disk space on EC2 for Docker build."
-            echo "Please increase EBS volume size (recommended 20GB+) and retry."
-            df -h
-            exit 1
-          fi
-
-          if [ "${BUILD_IMAGES:-false}" = "true" ]; then
-            echo "BUILD_IMAGES=true: building services sequentially..."
-            # Disable BuildKit to avoid heavy parallelism on small EC2 instances.
-            export DOCKER_BUILDKIT=0
-            export COMPOSE_DOCKER_CLI_BUILD=0
-            echo "Using classic builder for lower peak resource usage."
-            free -h || true
-            # Add per-service timeout so build does not hang forever.
-            timeout 12m $COMPOSE_CMD build --progress=plain user-service
-            timeout 12m $COMPOSE_CMD build --progress=plain vehicle-service
-            timeout 12m $COMPOSE_CMD build --progress=plain frontend
-            free -h || true
-          else
-            echo "BUILD_IMAGES=false: trying to reuse existing local images."
-            USER_IMAGE_ID=$($COMPOSE_CMD images -q user-service 2>/dev/null || true)
-            VEHICLE_IMAGE_ID=$($COMPOSE_CMD images -q vehicle-service 2>/dev/null || true)
-            FRONTEND_IMAGE_ID=$($COMPOSE_CMD images -q frontend 2>/dev/null || true)
-
-            if [ -z "$USER_IMAGE_ID" ] || [ -z "$VEHICLE_IMAGE_ID" ] || [ -z "$FRONTEND_IMAGE_ID" ]; then
-              echo "One or more service images are missing. Running first-time build automatically..."
-              export DOCKER_BUILDKIT=0
-              export COMPOSE_DOCKER_CLI_BUILD=0
-              free -h || true
-              timeout 12m $COMPOSE_CMD build --progress=plain user-service
-              timeout 12m $COMPOSE_CMD build --progress=plain vehicle-service
-              timeout 12m $COMPOSE_CMD build --progress=plain frontend
-              free -h || true
-            else
-              echo "All local images found. Skipping build."
-            fi
-          fi
-
-          echo "Starting infrastructure services (DBs & RabbitMQ)..."
-          $COMPOSE_CMD up -d --no-build postgres_users
-          $COMPOSE_CMD up -d --no-build postgres_vehicles
-          $COMPOSE_CMD up -d --no-build rabbitmq
-
-          echo "Waiting for infrastructure health checks..."
-          for attempt in $(seq 1 24); do
-            USERS_HEALTH=$(sudo docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' postgres_users 2>/dev/null || echo "missing")
-            VEHICLES_HEALTH=$(sudo docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' postgres_vehicles 2>/dev/null || echo "missing")
-            RABBIT_HEALTH=$(sudo docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' rabbitmq 2>/dev/null || echo "missing")
-
-            echo "Health status: postgres_users=$USERS_HEALTH postgres_vehicles=$VEHICLES_HEALTH rabbitmq=$RABBIT_HEALTH"
-
-            if [ "$USERS_HEALTH" = "healthy" ] && [ "$VEHICLES_HEALTH" = "healthy" ] && [ "$RABBIT_HEALTH" = "healthy" ]; then
-              echo "Infrastructure is healthy."
-              break
-            fi
-
-            if [ "$attempt" -eq 24 ]; then
-              echo "Infrastructure did not become healthy in time."
-              exit 1
-            fi
-
-            sleep 5
-          done
-
-          echo "Freeing port 80 for the frontend container..."
-          if systemctl list-unit-files nginx.service >/dev/null 2>&1; then
-            sudo systemctl disable --now nginx || true
-          fi
-
-          echo "Starting application services..."
-          $COMPOSE_CMD up -d --no-build user-service
-          $COMPOSE_CMD up -d --no-build vehicle-service
-          $COMPOSE_CMD up -d --no-build frontend
-
-          echo "Validating application containers are running..."
-          for service in frontend user-service vehicle-service; do
-            CONTAINER_ID=$($COMPOSE_CMD ps -q "$service")
-            if [ -z "$CONTAINER_ID" ]; then
-              echo "Container for service '$service' was not created."
-              exit 1
-            fi
-
-            CONTAINER_STATUS=$(sudo docker inspect --format='{{.State.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "missing")
-            if [ "$CONTAINER_STATUS" != "running" ]; then
-              echo "Service '$service' is not running (status=$CONTAINER_STATUS)."
-              sudo docker logs --tail=200 "$CONTAINER_ID" || true
-              exit 1
+              status=$?
+              [[ "$status" == 1 ]] || exit "$status"
+              echo "$app=true" >> "$GITHUB_OUTPUT"
             fi
           done
 
-          echo "Validating application routes locally..."
-          curl --fail --silent --show-error --retry 12 --retry-delay 5 http://127.0.0.1/ >/dev/null
-          curl --fail --silent --show-error http://127.0.0.1:4001/users >/dev/null
-          curl --fail --silent --show-error http://127.0.0.1:4002/vehicles >/dev/null
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    uses: ./.github/workflows/frontend-ci.yml
 
-          # Final cleanup
-          sudo docker image prune -f >/dev/null 2>&1 || true
+  user-service:
+    needs: changes
+    if: needs.changes.outputs.user-service == 'true'
+    uses: ./.github/workflows/user-service-ci.yml
 
-          echo "Final status:"
-          $COMPOSE_CMD ps
-          EOF
-
-          chmod +x /tmp/remote_deploy.sh
-          for attempt in $(seq 1 "$DEPLOY_ATTEMPTS"); do
-            echo "Starting deploy attempt $attempt..."
-            if timeout "$DEPLOY_TIMEOUT" ssh -i ~/.ssh/id_ed25519 $SSH_OPTS ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} "BUILD_IMAGES=$BUILD_IMAGES bash -s" < /tmp/remote_deploy.sh; then
-              echo "Deployment successful!"
-              exit 0
-            fi
-            echo "Deploy failed (attempt $attempt/$DEPLOY_ATTEMPTS), waiting 30s before retry..."
-            sleep 30
-          done
-          echo "Deploy failed after all attempts"
-          exit 1
+  vehicle-service:
+    needs: changes
+    if: needs.changes.outputs.vehicle-service == 'true'
+    uses: ./.github/workflows/vehicle-service-ci.yml

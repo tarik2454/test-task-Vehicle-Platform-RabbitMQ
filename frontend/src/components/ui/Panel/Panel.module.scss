@@ -1,0 +1,24 @@
+@use '../../../styles/breakpoints' as bp;
+@use '../../../styles/mixins' as mixins;
+@use '../../../styles/typography' as t;
+
+.panel {
+  display: grid;
+  padding: 24px;
+  gap: 16px;
+
+  @include mixins.card-surface;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text-primary);
+
+  @include t.heading-medium;
+}
+
+@include bp.sm {
+  .panel {
+    padding: 32px;
+  }
+}

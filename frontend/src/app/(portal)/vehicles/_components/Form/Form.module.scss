@@ -1,0 +1,46 @@
+@use '../../../../../styles/mixins' as mixins;
+@use '../../../../../styles/typography' as t;
+
+.form {
+  display: grid;
+  gap: 24px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.label {
+  color: var(--color-text-secondary);
+
+  @include t.label-large;
+}
+
+.input,
+.select {
+  @include mixins.form-control;
+}
+
+.input:focus,
+.select:focus {
+  border-color: var(--color-control-accent-default);
+}
+
+.input:focus-visible,
+.select:focus-visible {
+  @include mixins.focus-outline;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 12px;
+}

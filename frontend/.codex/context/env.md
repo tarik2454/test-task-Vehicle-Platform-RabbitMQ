@@ -8,12 +8,10 @@
 
 ## Current API Resolution
 
-`src/server/index.ts` derives the hostname from `window.location.hostname` in
-the browser and falls back to `localhost` during server-side execution. The user
-and vehicle ports are currently fixed in that module.
-
-The frontend does not currently read public API URL environment variables. Do
-not document or introduce an unused variable as if it were active.
+`src/server/index.ts` reads `NEXT_PUBLIC_USER_API_URL` and
+`NEXT_PUBLIC_VEHICLE_API_URL` at build time. Set both HTTPS origins on Vercel.
+Locally they default to the browser hostname (localhost on the server) with
+ports 4001 and 4002.
 
 ## Docker
 
