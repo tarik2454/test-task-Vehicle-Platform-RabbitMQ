@@ -20,8 +20,8 @@ do not trigger releases.
 | `user-service/`    | [User API](../.github/workflows/user-service-ci.yml)       | Railway user-service    |
 | `vehicle-service/` | [Vehicle API](../.github/workflows/vehicle-service-ci.yml) | Railway vehicle-service |
 
-Each application calls the [release workflow](../.github/workflows/release.yml)
-only after its own checks pass. A failure in one application does not block
+Each release job runs directly in the production workflow after its own CI
+passes. Only release jobs have access to the production environment. A failure in one application does not block
 the others. Pull requests, pushes to `stage` and manual CI runs never deploy.
 Keep provider Git auto-deployments disabled to avoid duplicate releases.
 

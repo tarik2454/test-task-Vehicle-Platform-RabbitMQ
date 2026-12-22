@@ -7,7 +7,6 @@ on:
       - 'vehicle-service/**'
       - '.github/workflows/vehicle-service-ci.yml'
       - '.github/workflows/deploy.yml'
-      - '.github/workflows/release.yml'
       - '.husky/**'
       - 'scripts/changed-apps.sh'
   push:
@@ -57,10 +56,3 @@ jobs:
 
       - name: Build
         run: npm run build
-
-  deploy:
-    needs: vehicle-service
-    if: github.event_name == 'push' && github.ref == 'refs/heads/prod'
-    uses: ./.github/workflows/release.yml
-    with:
-      app: vehicle-service
