@@ -7,7 +7,6 @@ on:
       - 'frontend/**'
       - '.github/workflows/frontend-ci.yml'
       - '.github/workflows/deploy.yml'
-      - '.github/workflows/release.yml'
       - '.husky/**'
       - 'scripts/changed-apps.sh'
   push:
@@ -60,10 +59,3 @@ jobs:
 
       - name: Build
         run: npm run build
-
-  deploy:
-    needs: frontend
-    if: github.event_name == 'push' && github.ref == 'refs/heads/prod'
-    uses: ./.github/workflows/release.yml
-    with:
-      app: frontend

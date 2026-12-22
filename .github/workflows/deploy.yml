@@ -53,3 +53,73 @@ jobs:
     needs: changes
     if: needs.changes.outputs.vehicle-service == 'true'
     uses: ./.github/workflows/vehicle-service-ci.yml
+
+  deploy-frontend:
+    needs: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    concurrency: release-frontend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: frontend
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@58.9.0
+      - name: Deploy frontend
+        env:
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          : "${VERCEL_ORG_ID:?Missing team}" "${VERCEL_PROJECT_ID:?Missing project}" "${VERCEL_TOKEN:?Missing token}"
+          vercel deploy --prod --yes --token "$VERCEL_TOKEN"
+
+  deploy-user-service:
+    needs: user-service
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    concurrency: release-user-service
+    env:
+      APP: user-service
+    steps: &railway-steps
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: ${{ env.APP }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install Railway CLI
+        run: npm install --global @railway/cli@5.91.2
+      - name: Deploy API and wait for startup
+        env:
+          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          : "${RAILWAY_PROJECT_ID:?Missing project}" "${RAILWAY_TOKEN:?Missing token}"
+          case "$APP" in
+            user-service|vehicle-service) ;;
+            *) exit 1 ;;
+          esac
+          railway up "$APP" --path-as-root --ci --message "$GITHUB_SHA" \
+            --project "$RAILWAY_PROJECT_ID" --environment production --service "$APP"
+
+  deploy-vehicle-service:
+    needs: vehicle-service
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    concurrency: release-vehicle-service
+    env:
+      APP: vehicle-service
+    steps: *railway-steps
