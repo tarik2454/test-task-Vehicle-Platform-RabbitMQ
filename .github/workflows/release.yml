@@ -1,0 +1,58 @@
+name: Release checked application
+
+on:
+  workflow_call:
+    inputs:
+      app:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/prod'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: ${{ inputs.app }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install Vercel CLI
+        if: inputs.app == 'frontend'
+        run: npm install --global vercel@58.9.0
+      - name: Deploy frontend
+        if: inputs.app == 'frontend'
+        env:
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          : "${VERCEL_ORG_ID:?Missing team}" "${VERCEL_PROJECT_ID:?Missing project}" "${VERCEL_TOKEN:?Missing token}"
+          vercel deploy --prod --yes --token "$VERCEL_TOKEN"
+
+      - name: Install Railway CLI
+        if: inputs.app != 'frontend'
+        run: npm install --global @railway/cli@5.91.2
+      - name: Deploy API and wait for startup
+        if: inputs.app != 'frontend'
+        env:
+          APP: ${{ inputs.app }}
+          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          : "${RAILWAY_PROJECT_ID:?Missing project}" "${RAILWAY_TOKEN:?Missing token}"
+          case "$APP" in
+            user-service|vehicle-service) ;;
+            *) exit 1 ;;
+          esac
+          railway up "$APP" --path-as-root --ci --message "$GITHUB_SHA" \
+            --project "$RAILWAY_PROJECT_ID" --environment production --service "$APP"

@@ -119,7 +119,7 @@ npm run dev
 ```
 
 The [frontend HTTP client](frontend/src/server/index.ts) uses the browser's
-hostname and ports `4001` and `4002`. No frontend API URL variables are required.
+hostname and ports `4001` and `4002`. Local development requires no API URL variables.
 If port 3000 is occupied, use `FRONTEND_PORT=3001 docker compose up --build -d`
 for the containerized stack.
 
@@ -155,12 +155,13 @@ The [pre-commit hook](.husky/pre-commit) selects applications from staged
 changes. Each selected application runs `lint-staged`, followed by frontend type
 checking or a backend build.
 
-The [GitHub Actions workflows](.github/workflows) run independently on matching
-pushes and pull requests targeting `stage` or `prod`. Changes to the root hook
-or [selection script](scripts/changed-apps.sh) trigger all three workflows.
-Each workflow also supports manual runs. The repository currently has no
-automated test suites. Use the [event walkthrough](#follow-a-user-creation-event)
-as a manual integration check.
+The [GitHub Actions workflows](.github/workflows) check matching pull requests
+and pushes to `stage`. Each application also supports manual checks. On a
+push to `prod`, only applications with changes in their own directories run
+CI and deploy after passing their checks. See the
+[release workflow](docs/DEPLOYMENT.md#automatic-releases).
+
+Use the [event walkthrough](#follow-a-user-creation-event) for a manual integration check.
 
 ## Project structure
 
@@ -177,10 +178,12 @@ ESLint and Prettier configuration. Run npm commands inside the relevant applicat
 
 ## Deployment
 
-The [legacy EC2 workflow](.github/workflows/deploy.yml) still targets pushes to
-`prod` and manual runs. It expects an EC2 host and repository secrets. The
-previous AWS environment is no longer available. Review or disable this workflow
-before pushing to `prod`. A public deployment is still pending.
+[Open the demo](https://vehicle-platform-rabbitmq.vercel.app/users).
+Use synthetic data only. The demo APIs allow public reads and writes.
+
+The [deployment guide](docs/DEPLOYMENT.md) covers the Vercel frontend,
+two Railway APIs, private RabbitMQ and separate Neon databases. Review the
+[delivery limitations](docs/DEPLOYMENT.md#delivery-limitations) before retrying a request.
 
 ## Documentation and support
 

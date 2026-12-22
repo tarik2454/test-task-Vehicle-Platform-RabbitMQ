@@ -6,19 +6,22 @@ on:
     paths: &paths
       - 'frontend/**'
       - '.github/workflows/frontend-ci.yml'
+      - '.github/workflows/deploy.yml'
+      - '.github/workflows/release.yml'
       - '.husky/**'
       - 'scripts/changed-apps.sh'
   push:
-    branches: [stage, prod]
+    branches: [stage]
     paths: *paths
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ci-frontend-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/prod' }}
 
 env:
   HUSKY: 0
@@ -39,7 +42,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -57,3 +60,10 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  deploy:
+    needs: frontend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/prod'
+    uses: ./.github/workflows/release.yml
+    with:
+      app: frontend

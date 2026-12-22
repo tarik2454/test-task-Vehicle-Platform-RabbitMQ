@@ -66,13 +66,15 @@ services:
     command: npm run dev -- --hostname 0.0.0.0 --port 3000
 
   user-service:
-    build: ./user-service
+    build:
+      context: ./user-service
+      target: development
     container_name: user-service
     environment:
       USER_SERVICE_PORT: 4001
       DATABASE_URL: postgresql://postgres:postgres@postgres_users:5432/users_db
       RABBIT_URL: amqp://guest:guest@rabbitmq:5672
-      RABBIT_EXCHANGE: user.events
+      RABBITMQ_EXCHANGE: user.events
     depends_on:
       postgres_users:
         condition: service_healthy
@@ -87,13 +89,15 @@ services:
       - ./user-service/drizzle.config.ts:/app/drizzle.config.ts
 
   vehicle-service:
-    build: ./vehicle-service
+    build:
+      context: ./vehicle-service
+      target: development
     container_name: vehicle-service
     environment:
       VEHICLE_SERVICE_PORT: 4002
       DATABASE_URL: postgresql://postgres:postgres@postgres_vehicles:5432/vehicles_db
       RABBIT_URL: amqp://guest:guest@rabbitmq:5672
-      RABBIT_EXCHANGE: user.events
+      RABBITMQ_EXCHANGE: user.events
       RABBIT_QUEUE: vehicle.user.created
     depends_on:
       postgres_vehicles:

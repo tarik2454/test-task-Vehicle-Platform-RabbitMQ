@@ -1,0 +1,5 @@
+# Local Vercel CLI metadata and downloaded environment settings
+/.vercel/
+/.env
+/.env.*
+!/.env.example
