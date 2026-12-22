@@ -5,7 +5,7 @@ set -e
 cd frontend
 
 echo "🎨 Frontend: 🔍 running lint-staged..."
-npx lint-staged
+npx lint-staged --cwd .
 
 echo "🎨 Frontend: 🧠 running type check..."
 npm run type-check

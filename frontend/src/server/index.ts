@@ -2,7 +2,12 @@ function getHost() {
   return typeof window !== 'undefined' ? window.location.hostname : 'localhost';
 }
 
-function getBaseUrl(port: number) {
+function getBaseUrl(port: 4001 | 4002) {
+  const origin =
+    port === 4001
+      ? process.env.NEXT_PUBLIC_USER_API_URL
+      : process.env.NEXT_PUBLIC_VEHICLE_API_URL;
+  if (origin) return origin.replace(/\/+$/, '');
   return `http://${getHost()}:${port}`;
 }
 
@@ -12,7 +17,7 @@ type TRequestOptions = {
 };
 
 async function request<T>(
-  port: number,
+  port: 4001 | 4002,
   path: string,
   { method = 'GET', body }: TRequestOptions = {}
 ): Promise<T> {

@@ -2,11 +2,11 @@
 
 .pageWrapper {
   min-height: calc(100vh - 72px);
-  padding: 32px 16px;
+  padding: 20px 0;
 }
 
-@include bp.sm {
+@include bp.md {
   .pageWrapper {
-    padding: 80px 24px;
+    padding: 40px 0;
   }
 }

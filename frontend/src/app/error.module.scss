@@ -14,24 +14,14 @@
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
   background: var(--color-surface-modal);
-}
-
-.eyebrow {
-  margin: 0 0 12px;
-  color: var(--color-text-danger);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-
-  @include t.caption;
+  text-align: center;
 }
 
 .title {
   margin: 0;
   color: var(--color-text-primary);
-  font-weight: 600;
-  font-size: clamp(2rem, 8vw, 3.5rem);
-  line-height: 1;
-  letter-spacing: -0.05em;
+
+  @include t.heading-large;
 }
 
 .message {
@@ -41,9 +31,20 @@
   @include t.body;
 }
 
-.button {
-  min-height: 46px;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   margin-top: 24px;
+  gap: 12px;
+}
+
+.button,
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
   padding: 0 24px;
   border: 0;
   border-radius: var(--radius-full);
@@ -58,7 +59,17 @@
   background: var(--color-control-accent-hover);
 }
 
-.button:focus-visible {
+.homeLink {
+  background: var(--color-control-secondary-default);
+  color: var(--color-text-primary);
+}
+
+.homeLink:hover {
+  background: var(--color-control-secondary-hover);
+}
+
+.button:focus-visible,
+.homeLink:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 3px;
 }

@@ -1,25 +1,24 @@
 import Link from 'next/link';
 
+import { Container } from '@/src/components/common/Container';
 import { ThemeToggle } from '@/src/components/common/ThemeToggle';
+import { APP_NAME, ROUTES } from '@/src/constants';
 
-import styles from './layout.module.scss';
+import styles from './Header.module.scss';
 
 const navigation = [
-  { href: '/', label: 'Главная' },
-  { href: '/users', label: 'Пользователи' },
-  { href: '/vehicles', label: 'Машины' },
+  { href: ROUTES.HOME, label: 'Главная' },
+  { href: ROUTES.VEHICLES, label: 'Машины' },
 ] as const;
 
-export default function PlatformLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export function Header() {
   return (
-    <>
-      <header className={styles.header}>
+    <header className={styles.header}>
+      <Container>
         <div className={styles.headerInner}>
-          <Link href="/" className={styles.brand}>
+          <Link href={ROUTES.HOME} className={styles.brand}>
             <span className={styles.brandMark}>V</span>
-            <span>Vehicle Platform</span>
+            <span>{APP_NAME}</span>
           </Link>
           <div className={styles.headerControls}>
             <nav className={styles.navigation} aria-label="Основная навигация">
@@ -36,8 +35,7 @@ export default function PlatformLayout({
             <ThemeToggle />
           </div>
         </div>
-      </header>
-      {children}
-    </>
+      </Container>
+    </header>
   );
 }

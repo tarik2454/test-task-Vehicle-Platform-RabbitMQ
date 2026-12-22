@@ -1,9 +1,5 @@
-@use '../../styles/breakpoints' as bp;
-@use '../../styles/typography' as t;
-
-.page {
-  padding-block: 32px;
-}
+@use '../../../styles/breakpoints' as bp;
+@use '../../../styles/typography' as t;
 
 .section {
   display: flex;
@@ -14,7 +10,7 @@
 .sectionHeader {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 .headingRow {
@@ -27,7 +23,7 @@
   margin: 0;
   color: var(--color-text-primary);
 
-  @include t.heading-medium;
+  @include t.heading-large;
 }
 
 .sectionCount {
@@ -143,7 +139,7 @@
   }
 
   .section {
-    gap: 40px;
+    gap: 24px;
   }
 
   .card {
