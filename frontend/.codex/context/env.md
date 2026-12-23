@@ -16,9 +16,7 @@ ports 4001 and 4002.
 ## Docker
 
 Docker Compose publishes the frontend on port `3000` by default and supports a
-`FRONTEND_PORT` override for production. The backend APIs remain on ports `4001`
-and `4002`; database and RabbitMQ host ports are bound to `127.0.0.1`. The
-frontend container starts after both backend containers have started, but
-Compose does not currently wait for backend HTTP health checks.
+`FRONTEND_PORT` override. Start the APIs separately in the backend repository.
+The frontend container does not start or wait for either API.
 
 Never commit `frontend/.env` or add real credentials to `.codex`.
