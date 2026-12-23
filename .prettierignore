@@ -21,3 +21,6 @@ yarn.lock
 next-env.d.ts
 test-results
 playwright-report
+
+# Local tooling instructions
+.agents/

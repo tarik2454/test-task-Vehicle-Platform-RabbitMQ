@@ -1,6 +1,6 @@
 # Frontend Commands
 
-Run commands from `frontend/` unless noted otherwise.
+Run commands from the repository root unless noted otherwise.
 
 ## Development
 
@@ -19,10 +19,7 @@ Run commands from `frontend/` unless noted otherwise.
 
 ## Pre-commit
 
-The frontend hook is normally delegated by the repository root hook. To run it
-directly, execute this from the repository root:
-
-`sh frontend/.husky/pre-commit`
+Run `sh .husky/pre-commit` from the repository root to check staged files.
 
 It runs lint-staged for staged frontend files and then checks the complete
 TypeScript project.

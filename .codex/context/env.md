@@ -19,4 +19,4 @@ Docker Compose publishes the frontend on port `3000` by default and supports a
 `FRONTEND_PORT` override. Start the APIs separately in the backend repository.
 The frontend container does not start or wait for either API.
 
-Never commit `frontend/.env` or add real credentials to `.codex`.
+Never commit `.env` or add real credentials to `.codex`.
