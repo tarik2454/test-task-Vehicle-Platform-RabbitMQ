@@ -3,7 +3,7 @@
 Manage users and their vehicles in a Next.js dashboard. When you create a user,
 the [backend](https://github.com/tarik2454/backend-web-app-Vehicle-Platform-RabbitMQ) creates a default vehicle asynchronously through RabbitMQ.
 
-[Open the demo](https://vehicle-platform-rabbitmq.vercel.app/users) · [Quick start](#quick-start) · [Checks](#checks) · [Roadmap](docs/ROADMAP.md)
+[Open the demo](https://web-app-vehicle-platform-rabbitmq.vercel.app/users) · [Quick start](#quick-start) · [Checks](#checks) · [Roadmap](docs/ROADMAP.md)
 
 Use synthetic data only. The demo APIs allow public reads and writes.
 
