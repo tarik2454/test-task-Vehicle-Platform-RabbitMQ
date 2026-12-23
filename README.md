@@ -13,8 +13,8 @@ Start the [backend](https://github.com/tarik2454/backend-web-app-Vehicle-Platfor
 With Git and Docker Compose installed, run the following in a separate terminal.
 
 ```sh
-git clone https://github.com/tarik2454/test-task-Vehicle-Platform-RabbitMQ.git
-cd test-task-Vehicle-Platform-RabbitMQ
+git clone https://github.com/tarik2454/web-app-Vehicle-Platform-RabbitMQ.git
+cd web-app-Vehicle-Platform-RabbitMQ
 docker compose up --build -d
 ```
 
@@ -73,4 +73,4 @@ See [Deployment](docs/DEPLOYMENT.md) for the Vercel configuration.
 
 - [Roadmap](docs/ROADMAP.md)
 - [Backend repository](https://github.com/tarik2454/backend-web-app-Vehicle-Platform-RabbitMQ)
-- [Report an issue](https://github.com/tarik2454/test-task-Vehicle-Platform-RabbitMQ/issues)
+- [Report an issue](https://github.com/tarik2454/web-app-Vehicle-Platform-RabbitMQ/issues)
