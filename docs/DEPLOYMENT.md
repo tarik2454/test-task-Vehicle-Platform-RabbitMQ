@@ -20,7 +20,7 @@ auto-deployments disabled on Vercel to avoid duplicate releases.
 
 ## Vercel
 
-Use project `vehicle-platform-rabbitmq`, the repository root (leave Root Directory empty), Next.js
+Use project `web-app-vehicle-platform-rabbitmq`, the repository root (leave Root Directory empty), Next.js
 and Node.js 22. Set the following production variables before building.
 
 ```dotenv
