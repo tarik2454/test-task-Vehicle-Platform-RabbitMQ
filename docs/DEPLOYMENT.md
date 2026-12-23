@@ -8,8 +8,8 @@
 
 ## Automatic releases
 
-[Deploy frontend](../.github/workflows/deploy.yml) runs on pushes to `prod`
-that change application files. The [CI workflow](../.github/workflows/frontend-ci.yml)
+[CD workflow](../.github/workflows/cd.yml) runs on pushes to `prod`
+that change application files. The [CI workflow](../.github/workflows/ci.yml)
 checks formatting, lint, types and the build before deployment. Pull requests
 and `stage` pushes never deploy.
 

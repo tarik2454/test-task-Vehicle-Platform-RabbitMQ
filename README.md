@@ -54,7 +54,7 @@ npm run build
 
 The [pre-commit hook](.husky/pre-commit) runs lint-staged and type checking
 for frontend changes. Both `stage` and `prod` require a pull request and
-the [Frontend check](.github/workflows/frontend-ci.yml).
+the [Frontend check](.github/workflows/ci.yml).
 
 ## Project structure
 

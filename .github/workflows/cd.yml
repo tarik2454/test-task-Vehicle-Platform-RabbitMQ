@@ -1,4 +1,4 @@
-name: Deploy frontend
+name: CD
 
 on:
   push:
@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   frontend:
-    uses: ./.github/workflows/frontend-ci.yml
+    uses: ./.github/workflows/ci.yml
 
   deploy-frontend:
     needs: frontend
