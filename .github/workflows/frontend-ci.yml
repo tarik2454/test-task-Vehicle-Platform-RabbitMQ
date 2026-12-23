@@ -3,15 +3,14 @@ name: Frontend CI
 on:
   pull_request:
     branches: [stage, prod]
-    paths: &paths
+  push:
+    branches: [stage]
+    paths:
       - 'frontend/**'
       - '.github/workflows/frontend-ci.yml'
       - '.github/workflows/deploy.yml'
       - '.husky/**'
       - 'scripts/changed-apps.sh'
-  push:
-    branches: [stage]
-    paths: *paths
   workflow_call:
   workflow_dispatch:
 

@@ -29,11 +29,13 @@ TypeScript project.
 
 ## Docker
 
+Start the backend separately from `backend-web-app-Vehicle-Platform-RabbitMQ`.
+
 From the repository root:
 
-- Complete stack: `docker compose up --build`
+- Frontend only: `docker compose up --build`
 - Frontend logs: `docker compose logs -f frontend`
-- Stop stack: `docker compose down`
+- Stop frontend: `docker compose down`
 
 The frontend image installs dependencies with `HUSKY=0`, so Docker does not try
 to configure Git hooks while preserving other npm lifecycle scripts.

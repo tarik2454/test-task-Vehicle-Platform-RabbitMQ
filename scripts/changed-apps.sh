@@ -2,8 +2,7 @@
 set -eu
 
 # Keep these paths in sync with each application's CI workflow.
-for app in frontend user-service vehicle-service; do
-  # Treat moves between apps as a deletion and an addition.
+for app in frontend; do
   if git diff --quiet --no-renames "$@" -- "$app/" .husky/ \
     scripts/changed-apps.sh ".github/workflows/$app-ci.yml" \
     .github/workflows/deploy.yml; then
