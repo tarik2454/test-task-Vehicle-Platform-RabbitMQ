@@ -2,9 +2,7 @@ name: vehicle-platform-frontend
 
 services:
   frontend:
-    build:
-      context: .
-    container_name: frontend
+    build: .
     ports:
       - '${FRONTEND_PORT:-3000}:3000'
     volumes:

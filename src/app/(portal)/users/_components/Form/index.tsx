@@ -2,8 +2,8 @@
 
 import { useState, type SubmitEvent } from 'react';
 
-import { Button } from '@/src/components/ui/Button';
-import type { TCreateUserInput, TUser } from '@/src/types';
+import { Button } from '@/components/ui/Button';
+import type { TCreateUserInput, TUser } from '@/types';
 
 import styles from './Form.module.scss';
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-import type { TCreateUserInput, TUser } from '@/src/types';
+import type { TCreateUserInput, TUser } from '@/types';
 
 import { Form } from '../Form';
 import styles from './EditDialog.module.scss';

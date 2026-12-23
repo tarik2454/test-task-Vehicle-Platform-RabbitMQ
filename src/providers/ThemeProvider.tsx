@@ -16,7 +16,7 @@ import {
   THEME,
   THEME_STORAGE_KEY,
   type TTheme,
-} from '@/src/constants';
+} from '@/constants';
 
 type TThemeContext = {
   theme: TTheme;

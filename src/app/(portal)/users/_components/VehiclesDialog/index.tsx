@@ -2,12 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import {
-  AutoTable,
-  type TAutoTableColumn,
-} from '@/src/components/ui/AutoTable';
-import { getVehicles } from '@/src/server/vehicles';
-import type { TUser, TVehicle } from '@/src/types';
+import { AutoTable, type TAutoTableColumn } from '@/components/ui/AutoTable';
+import { getVehicles } from '@/server/vehicles';
+import type { TUser, TVehicle } from '@/types';
 
 import styles from './VehiclesDialog.module.scss';
 
