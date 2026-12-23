@@ -2,14 +2,10 @@
 
 import { useEffect, useState } from 'react';
 
-import { Panel } from '@/src/components/ui/Panel';
-import { getUsers } from '@/src/server/users';
-import {
-  createVehicle,
-  deleteVehicle,
-  getVehicles,
-} from '@/src/server/vehicles';
-import type { TCreateVehicleInput, TUser, TVehicle } from '@/src/types';
+import { Panel } from '@/components/ui/Panel';
+import { getUsers } from '@/server/users';
+import { createVehicle, deleteVehicle, getVehicles } from '@/server/vehicles';
+import type { TCreateVehicleInput, TUser, TVehicle } from '@/types';
 
 import { Form } from './Form';
 import { Table } from './Table';

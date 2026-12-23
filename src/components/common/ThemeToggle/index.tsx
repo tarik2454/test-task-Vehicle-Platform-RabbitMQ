@@ -1,7 +1,7 @@
 'use client';
 
-import { THEME } from '@/src/constants';
-import { useTheme } from '@/src/providers/ThemeProvider';
+import { THEME } from '@/constants';
+import { useTheme } from '@/providers/ThemeProvider';
 
 import styles from './ThemeToggle.module.scss';
 

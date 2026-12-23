@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
-import { Container } from '@/src/components/common/Container';
-import { ThemeToggle } from '@/src/components/common/ThemeToggle';
-import { APP_NAME, ROUTES } from '@/src/constants';
+import { Container } from '@/components/common/Container';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
+import { APP_NAME, ROUTES } from '@/constants';
 
 import styles from './Header.module.scss';
 

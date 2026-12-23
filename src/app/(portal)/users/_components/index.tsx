@@ -2,14 +2,9 @@
 
 import { useEffect, useState } from 'react';
 
-import { Panel } from '@/src/components/ui/Panel';
-import {
-  createUser,
-  deleteUser,
-  getUsers,
-  updateUser,
-} from '@/src/server/users';
-import type { TCreateUserInput, TUser } from '@/src/types';
+import { Panel } from '@/components/ui/Panel';
+import { createUser, deleteUser, getUsers, updateUser } from '@/server/users';
+import type { TCreateUserInput, TUser } from '@/types';
 
 import { EditDialog } from './EditDialog';
 import { Form } from './Form';
