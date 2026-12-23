@@ -33,18 +33,17 @@ See the [event walkthrough](https://github.com/tarik2454/backend-web-app-Vehicle
 With Node.js 22 installed, run the following from the repository root.
 
 ```sh
-cd frontend
 npm ci
 npm run dev
 ```
 
-The [HTTP client](frontend/src/server/index.ts) uses the browser hostname and
-ports `4001` and `4002` by default. See [the environment example](frontend/.env.example)
+The [HTTP client](src/server/index.ts) uses the browser hostname and
+ports `4001` and `4002` by default. See [the environment example](.env.example)
 for overrides. Only use public API origins in these variables.
 
 ## Checks
 
-From `frontend/`, run `npm ci` once and then run the same checks as CI.
+From the repository root, run `npm ci` once and then run the same checks as CI.
 
 ```sh
 npm run format:check
@@ -59,15 +58,15 @@ the [Frontend check](.github/workflows/frontend-ci.yml).
 
 ## Project structure
 
-| Path | Responsibility |
-| --- | --- |
-| [frontend/](frontend/) | Next.js dashboard and its development tools |
-| [docker-compose.yml](docker-compose.yml) | Local dashboard container |
-| [scripts/](scripts/) | Selection of staged changes for the Git hook |
+| Path                                     | Responsibility                              |
+| ---------------------------------------- | ------------------------------------------- |
+| [src/](src/)                             | Next.js dashboard and its development tools |
+| [docker-compose.yml](docker-compose.yml) | Local dashboard container                   |
+| [public/](public/)                       | Static assets                               |
 
 ## Deployment
 
-Changes under `frontend/` on `prod` deploy to Vercel after CI passes.
+Application changes on `prod` deploy to Vercel after CI passes.
 See [Deployment](docs/DEPLOYMENT.md) for the Vercel configuration.
 
 ## Documentation and support
