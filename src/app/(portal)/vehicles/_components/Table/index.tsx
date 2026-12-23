@@ -1,11 +1,8 @@
 'use client';
 
-import {
-  AutoTable,
-  type TAutoTableColumn,
-} from '@/src/components/ui/AutoTable';
-import { Button } from '@/src/components/ui/Button';
-import type { TUser, TVehicle } from '@/src/types';
+import { AutoTable, type TAutoTableColumn } from '@/components/ui/AutoTable';
+import { Button } from '@/components/ui/Button';
+import type { TUser, TVehicle } from '@/types';
 
 type TTableProps = {
   vehicles: TVehicle[];

@@ -1,9 +1,9 @@
 'use client';
 
-import { AutoTable } from '@/src/components/ui/AutoTable';
-import type { TAutoTableColumn } from '@/src/components/ui/AutoTable';
-import { Button } from '@/src/components/ui/Button';
-import type { TUser } from '@/src/types';
+import { AutoTable } from '@/components/ui/AutoTable';
+import type { TAutoTableColumn } from '@/components/ui/AutoTable';
+import { Button } from '@/components/ui/Button';
+import type { TUser } from '@/types';
 
 import styles from './Table.module.scss';
 

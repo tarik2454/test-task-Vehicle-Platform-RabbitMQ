@@ -6,7 +6,7 @@ import {
   DEFAULT_THEME,
   getSelectedTheme,
   THEME_STORAGE_KEY,
-} from '@/src/constants';
+} from '@/constants';
 
 import styles from './global-error.module.scss';
 

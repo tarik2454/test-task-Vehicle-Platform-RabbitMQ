@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { ROUTES } from '@/src/constants';
+import { ROUTES } from '@/constants';
 
 import styles from './not-found.module.scss';
 

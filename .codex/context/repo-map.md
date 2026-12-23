@@ -40,5 +40,5 @@
 
 ## Path Alias
 
-`@/*` resolves from the frontend package root, so current imports use paths such
-as `@/src/server/users` and `@/src/components/common/Container`.
+`@/*` resolves from `src/`, for example `@/server/users` and
+`@/components/common/Container`.

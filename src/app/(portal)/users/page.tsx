@@ -1,6 +1,6 @@
-import { Container } from '@/src/components/common/Container';
-import { PageHeading } from '@/src/components/common/PageHeading';
-import { PageWrapper } from '@/src/components/common/PageWrapper';
+import { Container } from '@/components/common/Container';
+import { PageHeading } from '@/components/common/PageHeading';
+import { PageWrapper } from '@/components/common/PageWrapper';
 
 import { UsersPage } from './_components';
 
