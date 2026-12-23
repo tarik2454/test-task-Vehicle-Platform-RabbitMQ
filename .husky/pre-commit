@@ -1,8 +1,11 @@
 #!/bin/sh
-set -eu
 
-apps=$(sh scripts/changed-apps.sh --cached)
-for app in $apps; do
-  echo "[$app] Running checks..."
-  sh "$app/.husky/pre-commit"
-done
+set -e
+
+echo "🎨 Frontend: 🔍 running lint-staged..."
+npx lint-staged --cwd .
+
+echo "🎨 Frontend: 🧠 running type check..."
+npm run type-check
+
+echo "🎨 Frontend: ✅ checks passed!"

@@ -3,12 +3,12 @@ name: vehicle-platform-frontend
 services:
   frontend:
     build:
-      context: ./frontend
+      context: .
     container_name: frontend
     ports:
-      - "${FRONTEND_PORT:-3000}:3000"
+      - '${FRONTEND_PORT:-3000}:3000'
     volumes:
-      - ./frontend:/app
+      - .:/app
       - /app/node_modules
       - /app/.next
     command: npm run dev -- --hostname 0.0.0.0 --port 3000
